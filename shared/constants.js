@@ -32,10 +32,19 @@ const BuildingType = Object.freeze({
 });
 
 const BUILDING_STATS = Object.freeze({
-  [BuildingType.HEADQUARTERS]: { armor: 80, health: 5000, cost: 0 },
-  [BuildingType.BARRACKS]: { armor: 40, health: 1000, cost: 500 },
-  [BuildingType.FACTORY]: { armor: 50, health: 1500, cost: 800 },
-  [BuildingType.WALL]: { armor: 100, health: 3000, cost: 300 },
+  [BuildingType.HEADQUARTERS]: { armor: 80, health: 5000, cost: 0, buildTime: 0 },
+  [BuildingType.BARRACKS]: { armor: 40, health: 1000, cost: 500, buildTime: 300 }, // 5 mins
+  [BuildingType.FACTORY]: { armor: 50, health: 1500, cost: 800, buildTime: 600 },  // 10 mins
+  [BuildingType.WALL]: { armor: 100, health: 3000, cost: 300, buildTime: 120 },    // 2 mins
+});
+
+/** Upgrade constants per level */
+const UPGRADE = Object.freeze({
+  HQ_COST_MULTIPLIER: 1.5,
+  HQ_TIME_BASE: 300, // seconds
+  HQ_TIME_MULTIPLIER: 1.2,
+  ARMOR_BONUS_PER_LEVEL: 10,
+  HEALTH_BONUS_PER_LEVEL: 500,
 });
 
 /** Map & sector configuration */
@@ -69,6 +78,7 @@ module.exports = {
   UNIT_STATS,
   BuildingType,
   BUILDING_STATS,
+  UPGRADE,
   MAP,
   RESOURCE_RATES,
   VISIBILITY_RANGE,

@@ -33,6 +33,9 @@ const baseSchema = new mongoose.Schema({
     type: Number,
     default: 5000,
   },
+  barracksCount: { type: Number, default: 0 },
+  factoryCount:  { type: Number, default: 0 },
+  wallCount:     { type: Number, default: 0 },
   buildingQueue: [buildQueueItemSchema],
   sectorId: {
     type: String,

@@ -15,46 +15,8 @@ const Unit = require('../models/Unit');
 const Base = require('../models/Base');
 const { calculateArrivalTime, finalizeArrival, getInterpolatedPosition } = require('../engine/movementEngine');
 const { resolveCombat } = require('../engine/combatResolver');
-const { getSectorId, MAP, VISIBILITY_RANGE } = require('../../../shared/constants');
-
-/**
- * Compute the set of sector room names a player can see.
- */
-async function getVisibleSectors(userId) {
-  const sectors = new Set();
-
-  // Sectors from bases
-  const bases = await Base.find({ ownerId: userId });
-  for (const base of bases) {
-    addAdjacentSectors(sectors, base.sectorId);
-  }
-
-  // Sectors from units
-  const units = await Unit.find({ ownerId: userId });
-  for (const unit of units) {
-    const pos = getInterpolatedPosition(unit);
-    const sid = getSectorId(pos.x, pos.y);
-    addAdjacentSectors(sectors, sid);
-  }
-
-  return sectors;
-}
-
-function addAdjacentSectors(set, sectorId) {
-  const [sx, sy] = sectorId.split(':').map(Number);
-  const maxSx = Math.floor(MAP.WIDTH / MAP.SECTOR_SIZE) - 1;
-  const maxSy = Math.floor(MAP.HEIGHT / MAP.SECTOR_SIZE) - 1;
-
-  for (let dx = -VISIBILITY_RANGE; dx <= VISIBILITY_RANGE; dx++) {
-    for (let dy = -VISIBILITY_RANGE; dy <= VISIBILITY_RANGE; dy++) {
-      const nx = sx + dx;
-      const ny = sy + dy;
-      if (nx >= 0 && nx <= maxSx && ny >= 0 && ny <= maxSy) {
-        set.add(`sector:${nx}:${ny}`);
-      }
-    }
-  }
-}
+const { getSectorId, MAP } = require('../../../shared/constants');
+const { getVisibleSectorIds } = require('../engine/visibilityEngine');
 
 /**
  * Re-join a socket to all its visible sector rooms.
@@ -67,9 +29,9 @@ async function refreshSectorRooms(socket) {
     }
   }
   // Join visible sectors
-  const visible = await getVisibleSectors(socket.user.userId);
-  for (const room of visible) {
-    socket.join(room);
+  const visible = await getVisibleSectorIds(socket.user.userId);
+  for (const sid of visible) {
+    socket.join(`sector:${sid}`);
   }
   return visible;
 }
@@ -207,6 +169,8 @@ function registerSocketHandlers(io, socket) {
         baseRemainingHealth: result.baseRemainingHealth,
         baseDestroyed: result.baseDestroyed,
         destroyedUnits: destroyedIds,
+        survivingAttackers: result.survivingAttackers.map(u => ({ _id: u._id, health: u.health })),
+        survivingDefenders: result.survivingDefenders.map(u => ({ _id: u._id, health: u.health })),
         loot: result.loot,
       });
 

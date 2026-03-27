@@ -1,0 +1,16 @@
+- Initialized React client structure in `client/src`.
+- Implemented `Auth.jsx` component for user registration and login.
+- Implemented session management in `App.jsx`.
+- Set up global styles and theme in `index.css`.
+- Implemented `HUD.jsx` component for unit training and resource display.
+- Integrated frontend unit training with backend `/api/game/train` endpoint.
+- Added modern, responsive sidebar styles for the command center.
+- Implemented persistent building queue logic in `server/src/engine/buildingEngine.js`.
+- Added base upgrade and building construction routes to map core RTS mechanics.
+- Enhanced `HUD.jsx` with a construction menu for HQ upgrades, Barracks, Factories, and Walls.
+- Integrated offline-capable construction completion into the `/api/game/state` flow.
+- Verified existing Socket.io handlers for unit movement and hard-gate combat resolution.
+- Verified existing HTML5 Canvas renderer with real-time unit interpolation and Fog of War.
+
+----------
+ralph-done-lquh3
